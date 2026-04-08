@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mulalo Siaga | Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #060c18;
+            --glass-bg: rgba(6, 12, 24, 0.65); 
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --accent-base: 0, 242, 254; 
+            --accent: rgb(var(--accent-base));
+            --text-white-trans: rgba(255, 255, 255, 0.7); 
+            --text-dim-trans: rgba(203, 213, 225, 0.6); 
+            --accent-trans: rgba(var(--accent-base), 0.7); 
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'SF Pro Display', -apple-system, system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-white-trans);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Portrait & Zoom Logic --- */
+        .portrait-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: #000;
+            cursor: zoom-in;
+            transition: z-index 0s;
+        }
+
+        .portrait-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 15%;
+            filter: brightness(0.8) contrast(1.1);
+            transition: transform 1s var(--ease), filter 0.5s ease, object-fit 0.5s ease;
+        }
+
+        .portrait-bg:hover img {
+            transform: scale(1.05);
+        }
+
+        .portrait-bg.is-zoomed {
+            z-index: 100;
+            cursor: zoom-out;
+            background: #000;
+        }
+
+        .portrait-bg.is-zoomed img {
+            transform: scale(1);
+            object-fit: contain;
+            filter: brightness(1) contrast(1);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            /* Flipped gradient to support the right-side layout */
+            background: linear-gradient(to left, 
+                rgba(6, 12, 24, 0.8) 0%, 
+                rgba(6, 12, 24, 0.3) 50%, 
+                transparent 100%
+            );
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        body.zoomed-mode .content-card, 
+        body.zoomed-mode .overlay {
+            opacity: 0 !important;
+            pointer-events: none;
+        }
+
+        /* --- Layout Adjusted to Right --- */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                /* Changed to 1fr then 600px to push card to the right */
+                grid-template-columns: 1fr 600px;
+                padding: 60px;
+                gap: 80px;
+            }
+        }
+
+        .content-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 50px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            opacity: 0;
+            /* Changed from -50px to 50px for right-to-left entrance */
+            transform: translateX(50px);
+            animation: slideIn 1s var(--ease) forwards;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .main-name {
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+            color: var(--text-white-trans);
+            animation: rainDrop 1.8s var(--ease) forwards;
+        }
+
+        .main-name span {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.7), rgba(79, 172, 254, 0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .position-title {
+            font-size: 1rem;
+            color: var(--accent-trans);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        @keyframes rainDrop {
+            0% { opacity: 0; transform: translateY(-100px) scale(0.9); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+
+        section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: var(--text-dim-trans);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        section h2::after {
+            content: "";
+            height: 1px;
+            flex-grow: 1;
+            background: var(--glass-border);
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 15px 20px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            background: rgba(0, 242, 254, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .item-card h4 {
+            color: var(--accent-trans);
+            margin-bottom: 5px;
+        }
+
+        .item-card p, .item-card ul {
+            font-size: 0.85rem;
+            color: var(--text-dim-trans);
+            line-height: 1.5;
+        }
+
+        .item-card ul {
+            list-style: none;
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 10px;
+        }
+
+        .skill-tag {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .skill-tag i { color: var(--accent); }
+        .skill-tag:hover { border-color: var(--accent); background: rgba(0, 242, 254, 0.05); }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .contact-link {
+            text-decoration: none;
+            color: var(--text-white-trans);
+            font-size: 0.9rem;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .contact-link:hover {
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent);
+            border-color: rgba(0, 242, 254, 0.2);
+        }
+
+        @media (max-width: 1023px) {
+            .content-card { margin-top: 45vh; padding: 30px 20px; }
+            .main-name { font-size: 2.5rem; }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="portrait-bg" id="portrait">
+        <img src="MySelfie.jpeg" alt="Mulalo Siaga" id="profileImg">
+    </div>
+    
+    <div class="overlay"></div>
+
+    <div class="container">
+        <main class="content-card">
+            
+            <header>
+                <h1 class="main-name">Mulalo <span>Siaga</span></h1>
+                <div class="position-title">Computer Science • Creator</div>
+            </header>
+
+            <section>
+                <h2><i class="fa-solid fa-user-astronaut"></i> Profile </h2>
+                <div class="item-card">
+                    <p style="font-size: 0.95rem; color: var(--text-white-trans); line-height: 1.6;">
+                       Aspiring software developer with a passion for building efficient and intelligent systems. I am a Computer Science student with a strong foundation in programming and problem-solving. Skilled in C++, Java, HTML, and CSS, I have attended multiple hackathons, gaining teamwork and practical experience. I am eager to grow my skills and contribute to innovative real-world projects.
+                    </p>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fa-solid fa-code"></i> Technical & Creative Skills</h2>
+                <div class="skills-grid">
+                    <div class="skill-tag"><i class="fa-brands fa-java"></i> Java</div>
+                    <div class="skill-tag"><i class="fa-solid fa-code"></i> C++</div>
+                    <div class="skill-tag"><i class="fa-brands fa-python"></i> Python</div>
+                    <div class="skill-tag"><i class="fa-brands fa-html5"></i> HTML</div>
+                    <div class="skill-tag"><i class="fa-solid fa-video"></i> Video Editing</div>
+                    <div class="skill-tag"><i class="fa-solid fa-camera-retro"></i> Photo Editing</div>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fa-solid fa-briefcase"></i> Experience</h2>
+                <div class="item-card">
+                    <h4>PC Technical Specialist</h4>
+                    <ul><li>Advanced troubleshooting and hardware/software problem solving.</li></ul>
+                </div>
+                <div class="item-card">
+                    <h4>Java Programming Tutor</h4>
+                    <ul><li>Teaching OOP and debugging fundamental logic.</li></ul>
+                </div>
+                <div class="item-card">
+                    <h4>Mathematics Tutor</h4>
+                    <ul><li>Simplifying complex concepts for private students.</li></ul>
+                </div>
+            </section>
+
+            <section>
+                <h2><i class="fa-solid fa-graduation-cap"></i> Education</h2>
+                <div class="item-card">
+                    <h4 style="color: var(--accent-trans);">University of Venda</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-dim-trans);">BSc Computer Science • 2nd Year</p>
+                </div>
+            </section>
+
+            <footer>
+                <div class="contact-grid">
+                    <a href="mailto:mulalosiaga743@gmail.com" class="contact-link"><i class="fa-solid fa-envelope"></i> Email</a>
+                    <a href="https://github.com/Siaga-h-mulalo" target="_blank" class="contact-link"><i class="fa-brands fa-github"></i> GitHub</a>
+                    <a href="https://wa.me/27617250769" target="_blank" class="contact-link"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                    <a href="https://www.linkedin.com/in/mulalo-siaga-14181b3a0" target="_blank" class="contact-link"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+                </div>
+                <p style="text-align: center; margin-top: 20px; font-size: 0.75rem; color: var(--text-dim-trans); opacity: 0.5;">
+                    © 2026 SIAGA MULALO • 
+                </p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        const portrait = document.getElementById('portrait');
+        const body = document.body;
+
+        portrait.addEventListener('click', () => {
+            portrait.classList.toggle('is-zoomed');
+            body.classList.toggle('zoomed-mode');
+        });
+
+        window.addEventListener('scroll', () => {
+            if(body.classList.contains('zoomed-mode')) {
+                portrait.classList.remove('is-zoomed');
+                body.classList.remove('zoomed-mode');
+            }
+        });
+    </script>
+
+</body>
+</html>
